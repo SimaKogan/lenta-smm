@@ -6,7 +6,8 @@ from .config import Settings
 
 WORD = re.compile(r"\w+", re.UNICODE)
 STOP = {"the", "and", "what", "how", "does", "for", "are", "who", "when", "which",
-        "with", "that", "this", "from", "have", "can", "you", "your", "our", "was"}
+        "with", "that", "this", "from", "have", "can", "you", "your", "our", "was",
+        "האם", "מתי", "כמה", "איך", "אתם", "אתן"}
 REFUSAL = "I don't know based on the provided documents."
 SYSTEM = (
     "Answer using ONLY the numbered context passages. Cite every claim as [n]. "

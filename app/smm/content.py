@@ -6,13 +6,16 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 
 from .models import Brand, Post
 
 SYSTEM = "You are a senior social media strategist and copywriter. Reply with JSON only."
 PILLARS = ["Expertise", "Product in action", "Social proof", "Engagement", "Offer"]
-OFFER = {"en": "Message us to get this week’s offer", "ru": "Спросите нас о предложении недели"}
+OFFER = {"en": "Message us to get this week’s offer", "ru": "Спросите нас о предложении недели",
+         "he": "שלחו לנו הודעה וקבלו את ההצעה של השבוע"}
+LANG_NAMES = {"en": "English", "ru": "Russian", "he": "Hebrew (natural modern Israeli Hebrew, no niqqud, right-to-left)"}
+HEB = re.compile(r"[\u0590-\u05FF]")
 T = {
     "en": [("3 things to know about {niche}", "Choosing {niche} is easier when you know what to look for. Save this for later."),
            ("Inside {name}", "A look behind the scenes at {name}. Real work, no filters."),
@@ -25,6 +28,11 @@ T = {
            ("Что для вас важнее всего в {niche}?", "Напишите в комментариях. Мы читаем каждый ответ."),
            ("На этой неделе в {name}", "{offer}. Напишите нам в сообщения, и мы всё расскажем.")],
 }
+T["he"] = [("3 דברים שכדאי לדעת על {niche}", "קל יותר לבחור {niche} כשיודעים למה לשים לב. שמרו את הפוסט לאחר כך."),
+           ("מאחורי הקלעים של {name}", "הצצה אל מאחורי הקלעים של {name}: עבודה אמיתית, בלי פילטרים."),
+           ("“ההחלטה הכי טובה השנה”", "מילים של הלקוחות שלנו. ההמלצה הבאה יכולה להיות שלכם."),
+           ("מה הכי חשוב לכם בתחום {niche}?", "כתבו לנו בתגובות. אנחנו קוראים כל תגובה."),
+           ("השבוע אצל {name}", "{offer}. שלחו לנו הודעה ונשמח לספר עוד.")]
 FONTS = ["/System/Library/Fonts/Supplemental/Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf",
          "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "C:/Windows/Fonts/arialbd.ttf"]
 
@@ -45,7 +53,7 @@ def generate_week(b: Brand, provider, days: int = 5) -> list[Post]:
     raw = None
     if fn := getattr(provider, "complete_json", None):
         raw = fn(SYSTEM, f"Brand: {b.model_dump_json()}\nCreate {days} Instagram/Facebook posts for the coming days. "
-                 f"Language: {b.language}. Tone: {b.tone}. Vary the pillars (expertise, product in action, social proof, "
+                 f"Language: {LANG_NAMES.get(b.language, b.language)}. Tone: {b.tone}. Vary the pillars (expertise, product in action, social proof, "
                  "engagement, offer). Return a JSON array; each item has: pillar, headline (max 8 words), caption "
                  "(60-120 words, ends with a call to action), hashtags (5 strings starting with #), image_prompt "
                  "(English, photographic, no text in the image, fits this business and audience).")
@@ -54,6 +62,21 @@ def generate_week(b: Brand, provider, days: int = 5) -> list[Post]:
     return [Post(id=uuid4().hex[:8], day=i + 1, platform=b.platforms[i % len(b.platforms)], pillar=r["pillar"],
                  headline=r["headline"], caption=r["caption"], hashtags=r["hashtags"], image_prompt=r["image_prompt"],
                  scheduled_at=start + timedelta(days=i)) for i, r in enumerate(raw[:days])]
+
+
+RAQM = features.check("raqm")  # Pillow can do bidi text itself when libraqm is present
+
+
+def _reorder(line: str) -> str:
+    """Visual order for Hebrew when Pillow draws left to right: reverse Hebrew words, keep digits
+    and Latin words as spelled, flip word order."""
+    if not HEB.search(line):
+        return line
+    return " ".join(reversed([w[::-1] if HEB.search(w) else w for w in line.split(" ")]))
+
+
+def _visual(line: str) -> str:
+    return line if RAQM else _reorder(line)
 
 
 def _font(size: int):
@@ -71,9 +94,10 @@ def _card(headline: str, brand: str) -> Image.Image:
         d.line([(0, y), (S, y)], fill=tuple(int(a + (b - a) * y / S) for a, b in zip(c1, c2)))
     f, lines = _font(88), textwrap.wrap(headline, 18)
     y = (S - len(lines) * 108) // 2
-    for ln in lines:
+    for ln in map(_visual, lines):
         d.text(((S - d.textlength(ln, font=f)) / 2, y), ln, font=f, fill="white"); y += 108
-    d.text((60, S - 90), brand, font=_font(38), fill=(255, 255, 255))
+    bf, bn = _font(38), _visual(brand)
+    d.text((S - 60 - d.textlength(bn, font=bf) if HEB.search(brand) else 60, S - 90), bn, font=bf, fill=(255, 255, 255))
     return im
 
 

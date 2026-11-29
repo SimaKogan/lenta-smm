@@ -1,3 +1,4 @@
+import re
 import urllib.parse
 from datetime import datetime
 
@@ -10,7 +11,7 @@ from app.main import app
 from app.providers import LocalProvider
 from app.rag import get_rag
 from app.smm import content
-from app.smm.api import Ctx, get_ctx
+from app.smm.api import FALLBACK, Ctx, get_ctx
 from app.smm.models import Brand, Post, Store
 from app.smm.publisher import DryRunPublisher, MetaPublisher
 
@@ -72,4 +73,33 @@ def test_end_to_end_dry_run(rag, tmp_path):
     hook = {"entry": [{"messaging": [{"sender": {"id": "u1"}, "message": {"text": "When do you open?"}}]}]}
     assert c.post("/smm/webhook", json=hook).status_code == 200
     assert "9am" in pub.sent[0][1]  # the lead bot answered from the business knowledge base
+    app.dependency_overrides.clear()
+
+
+HE = Brand(name="קפה נחמן", niche="בית קפה", audience="סטודנטים", offers="אנחנו פתוחים מתשע בבוקר.", language="he")
+
+
+def test_hebrew_week_and_card(tmp_path):
+    posts = content.generate_week(HE, LocalProvider(768))
+    assert len(posts) == 5 and all(re.search(r"[\u0590-\u05FF]", p.headline + p.caption) for p in posts)
+    name = content.render_image(posts[0], HE, LocalProvider(768), str(tmp_path))
+    assert (tmp_path / name).read_bytes()[:3] == b"\xff\xd8\xff"
+
+
+def test_visual_order_reverses_hebrew_words_only():
+    assert content._reorder("שלום 25 Acme") == "Acme 25 םולש"
+
+
+def test_hebrew_lead_bot_answers_and_falls_back(rag, tmp_path):
+    s = Settings(_env_file=None, media_dir=str(tmp_path / "m"), data_dir=str(tmp_path))
+    pub = DryRunPublisher()
+    app.dependency_overrides[get_rag] = lambda: rag
+    app.dependency_overrides[get_ctx] = lambda: Ctx(s, Store(tmp_path / "s.json"), pub)
+    c = TestClient(app)
+    c.post("/smm/brand", json=HE.model_dump())
+    for text in ("מתי אתם פתוחים?", "כמה עולה משלוח לאילת?"):
+        hook = {"entry": [{"messaging": [{"sender": {"id": "u1"}, "message": {"text": text}}]}]}
+        assert c.post("/smm/webhook", json=hook).status_code == 200
+    assert "מתשע" in pub.sent[0][1]
+    assert pub.sent[1][1] == FALLBACK["he"]
     app.dependency_overrides.clear()

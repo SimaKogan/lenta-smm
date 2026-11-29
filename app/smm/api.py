@@ -17,7 +17,8 @@ from .publisher import get_publisher
 
 router = APIRouter(prefix="/smm", tags=["smm"])
 FALLBACK = {"en": "Thanks for your message! A manager will get back to you shortly.",
-            "ru": "Спасибо за сообщение! Менеджер скоро свяжется с вами."}
+            "ru": "Спасибо за сообщение! Менеджер скоро свяжется с вами.",
+            "he": "תודה על ההודעה! נציג יחזור אליך בהקדם."}
 
 
 class Ctx:
