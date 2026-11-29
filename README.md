@@ -1,6 +1,6 @@
 ![CI](https://github.com/SimaKogan/lenta-smm/actions/workflows/ci.yml/badge.svg)
 
-# Лента: autonomous SMM studio
+# Lenta: autonomous SMM studio
 
 Replaces a social media agency for a small business. Describe the business once; the studio plans the
 content, writes the posts, generates the images, publishes to Instagram and Facebook on schedule, and
