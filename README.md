@@ -1,5 +1,6 @@
 ![CI](https://github.com/SimaKogan/lenta-smm/actions/workflows/ci.yml/badge.svg)
 
+**Live demo:** https://lenta-smm.onrender.com (free tier, may take about a minute to wake up)
 # Lenta: autonomous SMM studio
 
 Replaces a social media agency for a small business. Describe the business once; the studio plans the
