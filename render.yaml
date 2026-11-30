@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: lenta-smm
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PROVIDER
+        value: local
+      - key: PUBLISH_MODE
+        value: dry-run
