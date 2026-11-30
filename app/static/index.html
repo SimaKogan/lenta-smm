@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Лента — SMM-студия</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lenta</title>
 <style>
 :root{--bg:#F3F2FB;--card:#fff;--ink:#1D1A3B;--muted:#6B6890;--line:#E1DFF2;--brand:#4B3BFF;--bi:#fff;--sun:#FFC93C;--ok:#12A36B;--err:#C62F2F;--soft:#ECEAFF;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#15132B;--card:#1E1B3D;--ink:#F1F0FF;--muted:#9C99C6;--line:#2E2B57;--brand:#8B7DFF;--bi:#15132B;--ok:#4FD1A1;--err:#FF8A8A;--soft:#2A2658;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 main{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right select{width:auto;padding:.3rem .6rem}
 .logo{font:700 1.3rem system-ui;display:flex;gap:10px;align-items:center}.logo i{width:28px;height:28px;border-radius:9px;background:var(--brand);display:grid;place-items:center}.logo i:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--sun)}
 .chip{display:inline-block;background:var(--soft);padding:.15rem .65rem;border-radius:99px;font-size:.8rem;font-weight:600}
 .ok{color:var(--ok)}.bad{color:var(--err)}.sun{background:var(--sun);color:#1D1A3B}
@@ -25,47 +26,74 @@ button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:.65rem 1
 .sec{margin-top:20px}.lead{font-size:.9rem;border-top:1px solid var(--line);padding:6px 0}
 @media(max-width:720px){.grid2{grid-template-columns:1fr}}
 </style></head><body><main>
-<div class="top"><div class="logo"><i></i>Лента</div><div id="badges"></div></div>
+<div class="top"><div class="logo"><i></i>Lenta</div>
+  <div class="right"><div id="badges"></div>
+  <select id="ui" aria-label="Interface language"><option value="ru">Русский</option><option value="en">English</option><option value="he">עברית</option></select></div></div>
 
 <section class="card">
-  <h2>1. Расскажите о бизнесе</h2>
-  <p class="muted">Лента сама придумает посты и картинки под вашу нишу и аудиторию. «Что вы предлагаете» станет и знанием бота, который отвечает клиентам.</p>
+  <h2 data-i="t1"></h2>
+  <p class="muted" data-i="hint"></p>
   <div class="grid2">
-    <div><label for="name">Название</label><input id="name" dir="auto" placeholder="Кофейня «Уголок»"></div>
-    <div><label for="niche">Чем занимаетесь</label><input id="niche" dir="auto" placeholder="кофейня"></div>
-    <div><label for="aud">Кто ваш клиент</label><input id="aud" dir="auto" placeholder="студенты и фрилансеры рядом"></div>
-    <div><label for="tone">Тон</label><select id="tone"><option>дружелюбный</option><option>экспертный</option><option>дерзкий</option><option>премиальный</option></select></div>
+    <div><label for="name" data-i="f_name"></label><input id="name" dir="auto" data-ph="ph_name"></div>
+    <div><label for="niche" data-i="f_niche"></label><input id="niche" dir="auto" data-ph="ph_niche"></div>
+    <div><label for="aud" data-i="f_aud"></label><input id="aud" dir="auto" data-ph="ph_aud"></div>
+    <div><label for="tone" data-i="f_tone"></label><select id="tone">
+      <option value="friendly" data-i="tone_friendly"></option><option value="expert" data-i="tone_expert"></option>
+      <option value="bold" data-i="tone_bold"></option><option value="premium" data-i="tone_premium"></option></select></div>
   </div>
-  <label for="offers">Что вы предлагаете (цены, часы работы, акции, частые вопросы)</label>
-  <textarea id="offers" dir="auto" placeholder="Открыты с 9 до 21. Капучино 220 ₽. Скидка 10% студентам."></textarea>
-  <div class="grid2"><div><label for="lang">Язык постов</label><select id="lang"><option value="ru">Русский</option><option value="en">English</option><option value="he">עברית</option></select></div></div>
+  <label for="offers" data-i="f_offers"></label>
+  <textarea id="offers" dir="auto" data-ph="ph_offers"></textarea>
+  <div class="grid2"><div><label for="lang" data-i="f_lang"></label><select id="lang"><option value="ru">Русский</option><option value="en">English</option><option value="he">עברית</option></select></div></div>
   <p id="err" class="bad" role="alert"></p>
-  <button id="go">Сохранить и создать контент на неделю</button>
+  <button id="go" data-i="go"></button>
 </section>
 
-<section class="sec"><div class="top" style="margin:0"><h2>2. Контент</h2><button class="g" id="due">Опубликовать всё, что подошло по времени</button></div>
+<section class="sec"><div class="top" style="margin:0"><h2 data-i="t2"></h2><button class="g" id="due" data-i="due"></button></div>
 <div id="posts" class="posts" aria-live="polite"></div></section>
 
-<section class="sec card"><h2>3. Заявки от бота</h2><p class="muted">Бот отвечает людям из директа Instagram и Facebook, опираясь на ваши данные.</p><div id="leads"></div></section>
+<section class="sec card"><h2 data-i="t3"></h2><p class="muted" data-i="leads_hint"></p><div id="leads"></div></section>
 </main><script>
-const $=i=>document.getElementById(i),esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ST={draft:"Черновик",approved:"Одобрен",published:"Опубликован",failed:"Ошибка"};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LOCALE={ru:"ru",en:"en",he:"he-IL"};
+let D={},S=null,busy=false;
+const t=k=>D[k]??k;
 async function api(p,m="GET",b){const r=await fetch(p,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail?.[0]?.msg||d.detail||r.statusText);return d}
-async function load(){
-  const s=await api("/smm/state");
-  $("badges").innerHTML=`<span class="chip ${s.mode==="meta"?"ok":"sun"}">${s.mode==="meta"?"Публикация в Instagram и Facebook включена":"Демо: публикация имитируется"}</span> <span class="chip">${s.autopilot?"Автопилот включён":"Автопилот выключен"}</span>`;
-  if(s.brand){$("name").value=s.brand.name;$("niche").value=s.brand.niche;$("aud").value=s.brand.audience;$("offers").value=s.brand.offers;$("lang").value=s.brand.language}
+async function setLang(l){
+  D=await (await fetch(`/i18n/${l}.json`)).json();
+  try{localStorage.setItem("ui",l)}catch{}
+  document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";
+  document.title=t("title");$("ui").value=l;
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  if(busy)$("go").textContent=t("busy");
+  if(S)render();
+}
+function render(){
+  const s=S,loc=LOCALE[document.documentElement.lang]||"en";
+  $("badges").innerHTML=`<span class="chip ${s.mode==="meta"?"ok":"sun"}">${t(s.mode==="meta"?"badge_meta":"badge_demo")}</span> <span class="chip">${t(s.autopilot?"ap_on":"ap_off")}</span>`;
   $("posts").innerHTML=s.posts.length?s.posts.map(p=>`<article class="card post"><img src="/media/${esc(p.image_file)}" alt="${esc(p.headline)}">
-   <div class="row"><span class="chip">${p.platform==="instagram"?"Instagram":"Facebook"} · ${new Date(p.scheduled_at).toLocaleString("ru",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><span class="chip ${p.status==="published"?"ok":p.status==="failed"?"bad":""}">${ST[p.status]}</span></div>
+   <div class="row"><span class="chip">${p.platform==="instagram"?"Instagram":"Facebook"} · ${new Date(p.scheduled_at).toLocaleString(loc,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><span class="chip ${p.status==="published"?"ok":p.status==="failed"?"bad":""}">${t("st_"+p.status)}</span></div>
    <p dir="auto"><b>${esc(p.headline)}</b></p><p dir="auto">${esc(p.caption)}</p><div class="tags" dir="auto">${p.hashtags.map(esc).join(" ")}</div>
    ${p.error?`<p class="bad">${esc(p.error)}</p>`:""}
-   <div class="acts">${p.status==="draft"?`<button class="g" data-a="approve" data-id="${p.id}">Одобрить</button>`:""}${p.status!=="published"?`<button data-a="publish" data-id="${p.id}">Опубликовать</button>`:""}</div></article>`).join(""):`<p class="muted">Пока пусто. Заполните форму выше.</p>`;
-  $("leads").innerHTML=s.leads.length?s.leads.slice().reverse().map(l=>`<div class="lead"><b>${esc(l.user)}</b>: <span dir="auto">${esc(l.question)}</span> <span class="chip ${l.answered?"ok":"sun"}">${l.answered?"бот ответил":"передано менеджеру"}</span></div>`).join(""):`<p class="muted">Заявок пока нет.</p>`;
+   <div class="acts">${p.status==="draft"?`<button class="g" data-a="approve" data-id="${p.id}">${t("approve")}</button>`:""}${p.status!=="published"?`<button data-a="publish" data-id="${p.id}">${t("publish")}</button>`:""}</div></article>`).join(""):`<p class="muted">${t("empty_posts")}</p>`;
+  $("leads").innerHTML=s.leads.length?s.leads.slice().reverse().map(l=>`<div class="lead"><b>${esc(l.user)}</b>: <span dir="auto">${esc(l.question)}</span> <span class="chip ${l.answered?"ok":"sun"}">${t(l.answered?"answered":"handoff")}</span></div>`).join(""):`<p class="muted">${t("empty_leads")}</p>`;
 }
-$("go").onclick=async()=>{const b=$("go");$("err").textContent="";b.disabled=true;b.textContent="Создаю тексты и картинки…";
+async function load(){
+  S=await api("/smm/state");const b=S.brand;
+  if(b){$("name").value=b.name;$("niche").value=b.niche;$("aud").value=b.audience;$("offers").value=b.offers;$("lang").value=b.language;
+    if([...$("tone").options].some(o=>o.value===b.tone))$("tone").value=b.tone}
+  render();
+}
+$("ui").onchange=e=>setLang(e.target.value);
+$("go").onclick=async()=>{const b=$("go");$("err").textContent="";b.disabled=busy=true;b.textContent=t("busy");
   try{await api("/smm/brand","POST",{name:$("name").value.trim(),niche:$("niche").value.trim(),audience:$("aud").value.trim(),tone:$("tone").value,offers:$("offers").value.trim(),language:$("lang").value});await api("/smm/generate","POST");await load()}
-  catch(e){$("err").textContent=e.message}finally{b.disabled=false;b.textContent="Сохранить и создать контент на неделю"}};
-$("posts").onclick=async e=>{const t=e.target.closest("button");if(!t)return;t.disabled=true;await api(`/smm/posts/${t.dataset.id}/${t.dataset.a}`,"POST");load()};
+  catch(e){$("err").textContent=e.message}finally{b.disabled=busy=false;b.textContent=t("go")}};
+$("posts").onclick=async e=>{const b=e.target.closest("button");if(!b)return;b.disabled=true;await api(`/smm/posts/${b.dataset.id}/${b.dataset.a}`,"POST");load()};
 $("due").onclick=async()=>{await api("/smm/publish-due","POST");load()};
-load();
+(async()=>{
+  let saved;try{saved=localStorage.getItem("ui")}catch{}
+  const nav=(navigator.language||"en").slice(0,2);
+  const start=["ru","en","he"].includes(saved)?saved:["ru","he"].includes(nav)?nav:"en";
+  $("lang").value=start;await setLang(start);await load();
+})();
 </script></body></html>
